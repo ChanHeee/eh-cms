@@ -3371,6 +3371,7 @@
                           <option value="1교구">1교구</option>
                           <option value="2교구">2교구</option>
                           <option value="3교구">3교구</option>
+                          <option value="4교구">4교구</option>
                         {:else if service?.group1 == "청년부"}
                           <option value="1청년">1청년</option>
                           <option value="2청년">2청년</option>
