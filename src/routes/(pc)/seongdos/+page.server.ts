@@ -1,8 +1,8 @@
 import { getSeongdosSearchParams } from "$lib/utils"
 import { redirect } from "@sveltejs/kit"
+import type { PageServerLoad } from "./$types"
 
-/** @type {import('@sveltejs/kit').Load} */
-export const load = async ({ request, fetch, url, locals }) => {
+export const load: PageServerLoad = async ({ fetch, url, locals, parent }) => {
   const {
     name,
     phone,
@@ -16,11 +16,11 @@ export const load = async ({ request, fetch, url, locals }) => {
     birthStart,
     birthEnd,
     showTeacher,
-  } = locals.searchParams
+  } = (await parent()).searchParams
 
   const deleteMany = !locals.isGuest && (url.searchParams.get("deleteMany") || false)
 
-  if (isNaN(page) || page < 0 || page == "") {
+  if (!Number.isInteger(page) || page < 1) {
     const url = `/seongdos${getSeongdosSearchParams({
       name,
       phone,
