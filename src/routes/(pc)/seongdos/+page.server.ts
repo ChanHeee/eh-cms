@@ -18,7 +18,7 @@ export const load = async ({ request, fetch, url, locals }) => {
     showTeacher,
   } = locals.searchParams
 
-  const deleteMany = url.searchParams.get("deleteMany") || false
+  const deleteMany = !locals.isGuest && (url.searchParams.get("deleteMany") || false)
 
   if (isNaN(page) || page < 0 || page == "") {
     const url = `/seongdos${getSeongdosSearchParams({

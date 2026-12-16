@@ -26,7 +26,7 @@ export const load = async ({ url, locals, fetch }) => {
   const group2 = url.searchParams.get("group2")
   const birthStart = url.searchParams.get("birthStart")
   const birthEnd = url.searchParams.get("birthEnd")
-  const showTeacher = url.searchParams.get("showTeacher")
+  const showTeacher = locals.isGuest ? null : url.searchParams.get("showTeacher")
 
   const getTeacherCount = async (group1: string, group2: string) => {
     let response = await fetch(
@@ -48,7 +48,7 @@ export const load = async ({ url, locals, fetch }) => {
     throw redirect(303, "/seongdos")
   }
 
-  locals.searchParams = {
+  const searchParams = {
     name,
     phone,
     jikbun,
@@ -62,6 +62,9 @@ export const load = async ({ url, locals, fetch }) => {
     birthEnd,
     showTeacher,
   }
+
+  locals.searchParams = searchParams
+  if (locals.isGuest) return { searchParams }
 
   let groupTree: IGroup | null = null
 

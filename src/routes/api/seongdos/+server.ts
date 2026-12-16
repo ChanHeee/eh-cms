@@ -1,21 +1,10 @@
-import { JWT_SECRET } from "$lib/env"
+import { guestListProjection } from "$lib/server/guest-members"
 import type { ISeongdo } from "$lib/interfaces"
 import { Seongdo } from "$lib/models/Seongdo"
 import { getAgeFromBirth, getGroupItem } from "$lib/utils"
 import { json, type RequestHandler } from "@sveltejs/kit"
-import jwt from "jsonwebtoken"
 
-export const GET: RequestHandler = async ({ request, url, locals }) => {
-  const token = request.headers.get("authorization")
-  if (!token) {
-    return json({ success: false, message: "token is required" })
-  }
-  jwt.verify(token, JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return json({ success: false, message: "token is invalid" })
-    }
-  })
-
+export const GET: RequestHandler = async ({ url, locals }) => {
   const name = url.searchParams.get("name")
   const phone = url.searchParams.get("phone")
   const jikbun =
@@ -32,19 +21,24 @@ export const GET: RequestHandler = async ({ request, url, locals }) => {
   const group2 = url.searchParams.get("group2")
   const birthStart = url.searchParams.get("birthStart")
   const birthEnd = url.searchParams.get("birthEnd")
-  const page =
+  const requestedPage =
     url.searchParams.get("page") != null
       ? parseInt(url.searchParams.get("page"))
       : 1
+  const page = locals.isGuest ? Math.max(1, requestedPage || 1) : requestedPage
   // const take = 12
-  const take =
+  const requestedTake =
     url.searchParams.get("take") != null
       ? parseInt(url.searchParams.get("take"))
       : 12
 
+  const take = locals.isGuest
+    ? Math.min(12, Math.max(1, requestedTake || 12))
+    : requestedTake
+
   const excludeETC = url.searchParams.get("excludeETC")
-  const includeStu = url.searchParams.get("includeStu")
-  const showTeacher = url.searchParams.get("showTeacher")
+  const includeStu = locals.isGuest ? null : url.searchParams.get("includeStu")
+  const showTeacher = locals.isGuest ? null : url.searchParams.get("showTeacher")
 
   let seongdoMatch: any = {}
   if (excludeETC == "true") {
@@ -191,7 +185,7 @@ export const GET: RequestHandler = async ({ request, url, locals }) => {
         seongdoMatch.group1 = group1
         seongdoMatch.group2 = { $regex: group2 }
       } else {
-        if (group2 == "늘푸른부" || group2 == "은혜브릿지") {
+        if (!locals.isGuest && (group2 == "늘푸른부" || group2 == "은혜브릿지")) {
           seongdoMatch = {
             "services.group1": group1,
             "services.group2": group2,
@@ -231,6 +225,60 @@ export const GET: RequestHandler = async ({ request, url, locals }) => {
         ]
       }
     }
+  }
+
+  const listResponse = (seongdos: unknown[], total: number) => json({
+    seongdos,
+    page: {
+      totalSize: total,
+      totalPage: Math.ceil(total / take),
+      requestPage: page,
+      requestSize: seongdos.length,
+      requestParams: {
+        name,
+        phone,
+        jikbun,
+        singeup,
+        order,
+        gender,
+        group1,
+        group2,
+        birthStart,
+        birthEnd,
+        take,
+        showTeacher,
+      },
+    },
+  })
+
+  if (locals.isGuest) {
+    // Filter and sort by directory data without using detailed affiliations.
+    const { "services.order": serviceOrder, groupWithService, orderValue, _id, ...directorySort } = aggregateSort
+    const direction = order === "groupDesc" ? -1 : 1
+    const sort = order === "groupAsc" || order === "groupDesc"
+      ? { group1: direction, group2: direction, _id: 1 }
+      : { ...directorySort, _id: 1 }
+    const query = Seongdo.aggregate()
+    if (phone) {
+      query.addFields({
+        phoneWithoutDash: { $replaceAll: { input: "$phone", find: "-", replacement: "" } },
+      })
+    }
+    query.match(seongdoMatch).collation({ locale: "en_US", numericOrdering: true })
+    query.addFields({
+      hasBirth: { $ne: [{ $ifNull: ["$birth", ""] }, ""] },
+      hasAddress: { $ne: [{ $ifNull: ["$address", ""] }, ""] },
+    })
+    const [{ rows, count }] = await query.facet({
+      rows: [
+        { $sort: sort },
+        { $skip: (page - 1) * take },
+        { $limit: take },
+        { $project: guestListProjection },
+      ],
+      count: [{ $count: "total" }],
+    })
+    return listResponse(rows, count[0]?.total ?? 0)
   }
 
   let aggregate = Seongdo.aggregate(
@@ -718,29 +766,7 @@ export const GET: RequestHandler = async ({ request, url, locals }) => {
   }
   total = total.length > 0 ? total[0].total : 0
 
-  return json({
-    seongdos,
-    page: {
-      totalSize: total,
-      totalPage: Math.ceil(total / take),
-      requestPage: page,
-      requestSize: seongdos.length,
-      requestParams: {
-        name,
-        phone,
-        jikbun,
-        singeup,
-        order,
-        gender,
-        group1,
-        group2,
-        birthStart,
-        birthEnd,
-        take,
-        showTeacher,
-      },
-    },
-  })
+  return listResponse(seongdos, total)
 }
 
 export async function POST({ request }) {

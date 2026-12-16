@@ -10,6 +10,7 @@
   import { goto } from "$app/navigation"
 
   export let data: {
+    isGuest: boolean
     searchParams: ISeongdoSearchParams
     groupTree: IGroup
   }
@@ -122,7 +123,7 @@
     </li>
   </ul>
 </aside>
-{#if group1 == "전체"}
+{#if data.isGuest || group1 == "전체"}
   <SeongdoSideBarSearch {searchParams} />
 {:else}
   <SeongdoSideBarGroup {groupTree} {searchParams} />

@@ -1,21 +1,17 @@
-import { JWT_SECRET } from "$lib/env"
+import type { GuestMember } from "$lib/interfaces"
+import { canViewGuestMember, guestDetailProjection } from "$lib/server/guest-members"
 import { Seongdo } from "$lib/models/Seongdo"
 import { json, type RequestHandler } from "@sveltejs/kit"
-import jwt from "jsonwebtoken"
 
-export const GET: RequestHandler = async ({ request, url, locals }) => {
-  const token = request.headers.get("authorization")
-  if (!token) {
-    return json({ success: false, message: "token is required" })
-  }
-  jwt.verify(token, JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return json({ success: false, message: "token is invalid" })
-    }
-  })
-
-  const name = decodeURI(url.pathname).split("/")[3]
+export const GET: RequestHandler = async ({ params, url, locals }) => {
+  const name = params.name
   const birth = url.searchParams.get("birth")
+
+  if (locals.isGuest) {
+    const member = await Seongdo.findOne({ name, birth }, guestDetailProjection).lean<GuestMember>()
+    const seongdo = member && canViewGuestMember(locals.allowedGroup, member) ? member : null
+    return json({ seongdo })
+  }
 
   const seongdo = await Seongdo.findOne({ name, birth })
   const senogdoValue = {

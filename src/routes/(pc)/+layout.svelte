@@ -13,6 +13,7 @@
   import { Settings } from "carbon-icons-svelte"
 
   export let data: {
+    isGuest: boolean
     path: string
     allowedGroup: string[]
   }
@@ -51,56 +52,58 @@
               </button>
             </a>
 
-            <button
-              class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#FBA244]"
-              class:bg-[#FBA244]={path == "educations" ? true : false}
-              on:click={() => {
-                if (
-                  !data.allowedGroup.includes("전체") &&
-                  !data.allowedGroup.includes("교육")
-                ) {
-                  toast.error("접근할 수 없습니다!")
-                }
-                goto("/educations")
-              }}
-            >
-              <GraduationCap color="#ffffff" width="20px" />
-              <p class="text-sm">교육관리</p>
-            </button>
-            <button
-              class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#41B8AF]"
-              class:bg-[#41B8AF]={path == "simbangs" ? true : false}
-              on:click={() => {
-                if (
-                  !data.allowedGroup.includes("전체") &&
-                  !data.allowedGroup.includes("심방")
-                ) {
-                  toast.error("접근할 수 없습니다!")
-                }
-                goto("/simbangs")
-              }}
-            >
-              <div class="flex items-center h-[20px]">
-                <Briefcase color="#ffffff" width="16px" />
-              </div>
-              <p class="text-sm">심방관리</p>
-            </button>
+            {#if !data.isGuest}
+              <button
+                class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#FBA244]"
+                class:bg-[#FBA244]={path == "educations" ? true : false}
+                on:click={() => {
+                  if (
+                    !data.allowedGroup.includes("전체") &&
+                    !data.allowedGroup.includes("교육")
+                  ) {
+                    toast.error("접근할 수 없습니다!")
+                  }
+                  goto("/educations")
+                }}
+              >
+                <GraduationCap color="#ffffff" width="20px" />
+                <p class="text-sm">교육관리</p>
+              </button>
+              <button
+                class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#41B8AF]"
+                class:bg-[#41B8AF]={path == "simbangs" ? true : false}
+                on:click={() => {
+                  if (
+                    !data.allowedGroup.includes("전체") &&
+                    !data.allowedGroup.includes("심방")
+                  ) {
+                    toast.error("접근할 수 없습니다!")
+                  }
+                  goto("/simbangs")
+                }}
+              >
+                <div class="flex items-center h-[20px]">
+                  <Briefcase color="#ffffff" width="16px" />
+                </div>
+                <p class="text-sm">심방관리</p>
+              </button>
 
-            <button
-              class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#3493eb]"
-              class:bg-[#3493eb]={path == "admin" ? true : false}
-              on:click={() => {
-                if (!data.allowedGroup.includes("전체")) {
-                  toast.error("접근할 수 없습니다!")
-                }
-                goto("/admin")
-              }}
-            >
-              <div class="flex items-center h-[20px]">
-                <Settings size={20} />
-              </div>
-              <p class="text-sm">기타 기능</p>
-            </button>
+              <button
+                class="flex flex-col items-center px-4 pt-3 pb-1 gap-1 hover:bg-[#3493eb]"
+                class:bg-[#3493eb]={path == "admin" ? true : false}
+                on:click={() => {
+                  if (!data.allowedGroup.includes("전체")) {
+                    toast.error("접근할 수 없습니다!")
+                  }
+                  goto("/admin")
+                }}
+              >
+                <div class="flex items-center h-[20px]">
+                  <Settings size={20} />
+                </div>
+                <p class="text-sm">기타 기능</p>
+              </button>
+            {/if}
           </div>
         </div>
         <div class="nav_right">
@@ -144,41 +147,43 @@
           <UserMultiple size={16} class="mr-1" />
           <p>성도관리</p>
         </button>
-        <button
-          class="flex w-full items-center text-start px-4 py-2"
-          class:bg-[#FBA244]={path == "educations" ? true : false}
-          on:click={() => {
-            if (
-              !data.allowedGroup.includes("전체") &&
-              !data.allowedGroup.includes("교육")
-            ) {
-              toast.error("접근할 수 없습니다!")
-            }
-            hideMenu = true
-            goto("/educations")
-          }}
-        >
-          <GraduationCap color="#ffffff" width="16px" classString="mr-1" />
-          <p>교육관리</p>
-        </button>
+        {#if !data.isGuest}
+          <button
+            class="flex w-full items-center text-start px-4 py-2"
+            class:bg-[#FBA244]={path == "educations" ? true : false}
+            on:click={() => {
+              if (
+                !data.allowedGroup.includes("전체") &&
+                !data.allowedGroup.includes("교육")
+              ) {
+                toast.error("접근할 수 없습니다!")
+              }
+              hideMenu = true
+              goto("/educations")
+            }}
+          >
+            <GraduationCap color="#ffffff" width="16px" classString="mr-1" />
+            <p>교육관리</p>
+          </button>
 
-        <button
-          class="flex w-full items-center text-start px-4 py-2"
-          class:bg-[#41B8AF]={path == "simbangs" ? true : false}
-          on:click={() => {
-            if (
-              !data.allowedGroup.includes("전체") &&
-              !data.allowedGroup.includes("심방")
-            ) {
-              toast.error("접근할 수 없습니다!")
-            }
-            hideMenu = true
-            goto("/simbangs")
-          }}
-        >
-          <Briefcase color="#ffffff" width="14px" classString="mr-1" />
-          <p>심방관리</p>
-        </button>
+          <button
+            class="flex w-full items-center text-start px-4 py-2"
+            class:bg-[#41B8AF]={path == "simbangs" ? true : false}
+            on:click={() => {
+              if (
+                !data.allowedGroup.includes("전체") &&
+                !data.allowedGroup.includes("심방")
+              ) {
+                toast.error("접근할 수 없습니다!")
+              }
+              hideMenu = true
+              goto("/simbangs")
+            }}
+          >
+            <Briefcase color="#ffffff" width="14px" classString="mr-1" />
+            <p>심방관리</p>
+          </button>
+        {/if}
 
         <form class="" method="post" action="/login?/logout" use:enhance>
           <button class="flex w-full items-center text-start px-4 py-2">

@@ -6,6 +6,8 @@ import jwt from "jsonwebtoken"
 
 /** @type {import('./$types').RequestHandler} */
 export async function POST({ request }) {
+  if (!JWT_SECRET) return json({ success: false }, { status: 503 })
+
   const { name, password } = await request.json()
 
   const user = await User.findOne({

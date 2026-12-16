@@ -9,7 +9,7 @@
 
   export let seongdos: ISeongdo[]
   export let page: IPage
-  const showTeacher = page.requestParams.showTeacher
+  export let isGuest = false
 
   const getAddressString = (fullAddress: string) => {
     let address = fullAddress?.split(",")[0] || ""
@@ -133,7 +133,8 @@
       <div class="flex px-3 items-center h-10">
         <button
           on:click={() => {
-            if (!isAllowGroup($AllowedGroupStore, item.group1, item.group2)) {
+            const guestWithoutGroup = isGuest && $AllowedGroupStore.every((group) => group === "게스트")
+            if (!guestWithoutGroup && !isAllowGroup($AllowedGroupStore, item.group1, item.group2)) {
               toast.error("접근할 수 없습니다.")
             } else {
               goto(
@@ -372,7 +373,7 @@
       </button>
     {/each}
   </div>
-  {#if searchParams.group1 && !["교역자", "기타"].includes(searchParams.group1)}
+  {#if !isGuest && searchParams.group1 && !["교역자", "기타"].includes(searchParams.group1)}
     <div class="flex flex-col whitespace-nowrap border-r divide-y border-b">
       <div
         id="classificationField"
