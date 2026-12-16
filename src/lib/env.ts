@@ -8,7 +8,7 @@ const MONGODB_URI = env.MONGODB_URI || "mongodb://localhost:27017"
 
 const BLOB_READ_WRITE_TOKEN = env.BLOB_READ_WRITE_TOKEN
 
-const JWT_SECRET = env.JWT_SECRET || "secret_for_jwt"
+const JWT_SECRET = env.JWT_SECRET
 
 const GOOGLE_CLIENT_ID = env.GOOGLE_CLIENT_ID
 

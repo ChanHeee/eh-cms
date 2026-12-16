@@ -6,7 +6,11 @@ declare global {
       flash?: { type: "success" | "error"; message: string }
     }
     // interface Error {}
-    // interface Locals {}
+    interface Locals {
+      token?: string
+      allowedGroup: string[]
+      isGuest?: boolean
+    }
     // interface PageData {}
     // interface Platform {}
   }

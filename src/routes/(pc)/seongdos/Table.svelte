@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation"
+  import { page as currentPage } from "$app/stores"
   import type { IPage, ISeongdo } from "$lib/interfaces"
   import { AllowedGroupStore } from "$lib/store"
 
@@ -9,7 +10,7 @@
 
   export let seongdos: ISeongdo[]
   export let page: IPage
-  const showTeacher = page.requestParams.showTeacher
+  export let isGuest = false
 
   const getAddressString = (fullAddress: string) => {
     let address = fullAddress?.split(",")[0] || ""
@@ -54,6 +55,11 @@
   $: pagination = [0, 1, 2, 3, 4]
     .filter((i) => min + i <= last)
     .map((i) => min + i)
+  function goToPage(targetPage: number) {
+    const params = new URLSearchParams($currentPage.url.searchParams)
+    params.set("page", String(targetPage))
+    return goto(`/seongdos?${params}`)
+  }
 </script>
 
 <div class="overflow-scroll flex text-sm mb-7 border-l bg-white">
@@ -133,7 +139,8 @@
       <div class="flex px-3 items-center h-10">
         <button
           on:click={() => {
-            if (!isAllowGroup($AllowedGroupStore, item.group1, item.group2)) {
+            const guestWithoutGroup = isGuest && $AllowedGroupStore.every((group) => group === "게스트")
+            if (!guestWithoutGroup && !isAllowGroup($AllowedGroupStore, item.group1, item.group2)) {
               toast.error("접근할 수 없습니다.")
             } else {
               goto(
@@ -372,7 +379,7 @@
       </button>
     {/each}
   </div>
-  {#if searchParams.group1 && !["교역자", "기타"].includes(searchParams.group1)}
+  {#if !isGuest && searchParams.group1 && !["교역자", "기타"].includes(searchParams.group1)}
     <div class="flex flex-col whitespace-nowrap border-r divide-y border-b">
       <div
         id="classificationField"
@@ -457,19 +464,9 @@
 {#if pagination.length > 0}
   <div class="w-fit mx-auto flex items-center mb-8">
     <button
-      on:click={async () => {
-        const arrayStart = pagination[0]
-
-        if (now > 1) {
-          const { take, ...rest } = page.requestParams
-          goto(
-            `/seongdos/${getSearchParams({
-              ...rest,
-              page: arrayStart - 1,
-            })}`
-          )
-        }
-      }}
+      aria-label="이전 페이지"
+      disabled={now <= 1}
+      on:click={() => goToPage(now - 1)}
       class=" p-4 border text-base rounded-l-xl text-gray-600 bg-white hover:bg-gray-100"
     >
       <svg
@@ -490,35 +487,17 @@
         class="px-4 py-2 border-t border-b border-r text-base text-gray-600"
         class:bg-gray-100={item == now}
         class:bg-white={item != now}
-        on:click={() => {
-          const { take, ...rest } = page.requestParams
-          goto(
-            `/seongdos/${getSearchParams({
-              ...rest,
-              page: item,
-            })}`
-          )
-        }}
+        aria-current={item === now ? "page" : undefined}
+        on:click={() => goToPage(item)}
       >
         {item}
       </button>
     {/each}
 
     <button
-      on:click={async () => {
-        const arrayEnd = pagination.slice(-1)[0]
-        const next = arrayEnd < last ? arrayEnd + 1 : arrayEnd
-
-        if (now != last) {
-          const { take, ...rest } = page.requestParams
-          goto(
-            `/seongdos/${getSearchParams({
-              ...rest,
-              page: next,
-            })}`
-          )
-        }
-      }}
+      aria-label="다음 페이지"
+      disabled={now >= last}
+      on:click={() => goToPage(now + 1)}
       class="w-full p-4 border-t border-b border-r text-base rounded-r-xl text-gray-600 bg-white hover:bg-gray-100"
     >
       <svg

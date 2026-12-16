@@ -7,6 +7,7 @@ export const load = async ({ cookies, url }) => {
   const token = cookies.get("token")
 
   if (url.pathname != "/login" && url.pathname != "/karis") {
+    if (!JWT_SECRET) throw redirect(302, "/login")
     if (!token) {
       throw redirect(302, "/login")
     }

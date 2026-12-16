@@ -48,6 +48,12 @@ export interface ISeongdo {
   hasFamily?: boolean
 }
 
+export type GuestMember = Pick<
+  ISeongdo,
+  "name" | "jikbun" | "birth" | "age" | "phone" | "group1" | "group2" |
+  "address" | "avatar" | "gender" | "singeup" | "enrolled_at"
+>
+
 export interface IEducation {
   _id: string
   name: string

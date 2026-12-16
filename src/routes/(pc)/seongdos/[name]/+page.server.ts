@@ -18,6 +18,13 @@ export const load = loadFlash(async ({ url, fetch, locals, cookies }) => {
     },
   })
 
+  if (response.ok) {
+    seongdo = (await response.json()).seongdo
+  }
+
+  if (!seongdo) throw redirect(303, "/seongdos")
+  if (locals.isGuest) return { isGuest: true as const, seongdo }
+
   const { allowedGroup } = locals
   let groupList: any = {}
   allowedGroup?.map((item) => {
@@ -65,14 +72,6 @@ export const load = loadFlash(async ({ url, fetch, locals, cookies }) => {
         "늘푸른푸",
       ],
     }
-  }
-
-  if (response.ok) {
-    seongdo = (await response.json()).seongdo
-  }
-
-  if (!seongdo) {
-    throw redirect(303, "/seongdos")
   }
 
   if (!isAllowGroup(allowedGroup, seongdo.group1, seongdo.group2)) {
@@ -132,6 +131,7 @@ export const load = loadFlash(async ({ url, fetch, locals, cookies }) => {
   }
 
   return {
+    isGuest: false as const,
     seongdo,
     family,
     simbangs,

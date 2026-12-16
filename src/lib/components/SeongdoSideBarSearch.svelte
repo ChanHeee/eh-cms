@@ -26,6 +26,8 @@
       gender,
       birthStart,
       birthEnd,
+      group1: searchParams.group1,
+      group2: searchParams.group2,
     })
 
     const url = params ? `/seongdos${params}` : "/seongdos"

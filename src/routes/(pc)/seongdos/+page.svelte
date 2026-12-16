@@ -34,6 +34,7 @@
   export let data: {
     seongdos: ISeongdo[]
     page: IPage
+    isGuest: boolean
     allowedGroup: string[]
     deleteMany: boolean
     groupList: any
@@ -269,7 +270,7 @@
           {`(${page?.totalSize}명)`}
         </p>
       </div>
-      {#if !allowedGroup.includes("게스트")}
+      {#if !data.isGuest}
         <div class="rounded flex ml-auto gap-2">
           {#if (group1 == "청년부" || group1 == "교회학교") && group2 != "늘푸른부" && group2 != "은혜브릿지"}
             {#if searchParams.showTeacher}
@@ -378,7 +379,7 @@
     {#if deleteMany}
       <TableForDelete {seongdos} {page} {allowedGroup} />
     {:else}
-      <Table {seongdos} {page} />
+      <Table {seongdos} {page} isGuest={data.isGuest} />
     {/if}
   </div>
 </div>
@@ -1735,6 +1736,7 @@
   </div>
 </div>
 
+{#if !data.isGuest}
 <div
   class="relative z-10 h-full"
   class:hidden={isExportModalHidden}
@@ -2054,3 +2056,4 @@
     </div>
   </div>
 </div>
+{/if}
